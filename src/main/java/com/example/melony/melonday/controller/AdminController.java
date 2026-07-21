@@ -47,7 +47,7 @@ public class AdminController {
      * @param id
      * @return
      */
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")  //检验是否为管理员
     public Result<?> deleteMelon(@PathVariable Integer id){
         melonService.delete(id);
         return Result.success("删除成功");
