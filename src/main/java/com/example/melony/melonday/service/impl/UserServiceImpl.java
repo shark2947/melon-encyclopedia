@@ -5,7 +5,6 @@ import com.example.melony.melonday.entity.User;
 import com.example.melony.melonday.mapper.UserMapper;
 import com.example.melony.melonday.service.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -56,5 +55,29 @@ public class UserServiceImpl implements UserService {
     @Override
     public boolean existsByUsername(String username){
         return getByUsername(username)!=null;
+    }
+
+    /**
+     * 用户注册
+     *
+     * @param username 用户名
+     * @param password 明文密码
+     * @param nickname 昵称
+     * @return 注册成功返回用户对象，失败返回 null
+     */
+    @Override
+    public User register(String username, String password, String nickname) {
+        if (existsByUsername(username)) {
+            return null;
+        }
+        User user = new User();
+        user.setUsername(username);
+        user.setPassword(passwordEncoder.encode(password));
+        user.setNickname(nickname != null && !nickname.isEmpty() ? nickname : username);
+        user.setRole("USER");
+        user.setStatus(1);
+        user.setAvatar("");
+        userMapper.insert(user);
+        return user;
     }
 }
