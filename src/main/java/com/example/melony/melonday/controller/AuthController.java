@@ -1,4 +1,5 @@
 package com.example.melony.melonday.controller;
+
 import com.example.melony.melonday.common.Result;
 import com.example.melony.melonday.dto.LoginDTO;
 import com.example.melony.melonday.dto.RegisterDTO;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
@@ -38,14 +40,11 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public Result<String> register(@Valid @RequestBody RegisterDTO dto) {
-        if (!dto.getPassword().equals(dto.getConfirmPassword())) {
-            return Result.error("两次输入的密码不一致");
-        }
-        User user = userService.register(dto.getUsername(), dto.getPassword(), dto.getNickname());
-        if (user == null) {
+    public Result<?> register(@Valid @RequestBody RegisterDTO dto) {
+        if (userService.existsByUsername(dto.getUsername())) {
             return Result.error("用户名已存在");
         }
-        return Result.success("注册成功，请登录");
+        User user = userService.register(dto.getUsername(), dto.getPassword(), dto.getNickname());
+        return Result.success("注册成功");
     }
 }

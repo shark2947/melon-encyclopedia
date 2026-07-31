@@ -119,6 +119,13 @@ public class MelonServiceImpl implements MelonService {
         BeanUtil.copyProperties(dto, melon);
         // 初始浏览次数为0
         melon.setViewCount(0);
+        // 处理空字符串 - MySQL JSON 列不接受空字符串
+        if (melon.getNutrition() != null && melon.getNutrition().isEmpty()) {
+            melon.setNutrition(null);
+        }
+        if (melon.getImages() != null && melon.getImages().isEmpty()) {
+            melon.setImages(null);
+        }
         // 插入数据库
         melonMapper.insert(melon);
     }
@@ -136,6 +143,14 @@ public class MelonServiceImpl implements MelonService {
 
         // 2. 复制DTO属性到Entity（覆盖同名属性）
         BeanUtil.copyProperties(dto, melon);
+
+        // 处理空字符串 - MySQL JSON 列不接受空字符串
+        if (melon.getNutrition() != null && melon.getNutrition().isEmpty()) {
+            melon.setNutrition(null);
+        }
+        if (melon.getImages() != null && melon.getImages().isEmpty()) {
+            melon.setImages(null);
+        }
 
         // 3. 更新数据库
         melonMapper.updateById(melon);

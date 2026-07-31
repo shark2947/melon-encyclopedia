@@ -1,29 +1,52 @@
 package com.example.melony.melonday.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.io.File;
+import java.nio.file.Paths;
+
 /**
- * 跨域配置类
- * 解决前端开发服务器（Vite）与后端 API 交互时的跨域问题
+ * 跨域配置类 + 静态资源映射
  */
 @Configuration
 public class CorsConfig implements WebMvcConfigurer {
 
-    /**
-     * 配置全局跨域规则
-     * 允许指定的前端源、请求方法、请求头，并支持携带凭证
-     */
+    /** 上传目录绝对路径，与 FileUploadController 保持一致 */
+    private final String uploadPath;
+
+    public CorsConfig(@Value("${file.upload-path:uploads}") String uploadPath) {
+        // 与 FileUploadController 使用相同的路径解析逻辑
+        File pathFile = new File(uploadPath);
+        if (pathFile.isAbsolute()) {
+            this.uploadPath = pathFile.getPath().replace('\\', '/');
+        } else {
+            this.uploadPath = Paths.get(System.getProperty("user.dir"), uploadPath)
+                    .toString().replace('\\', '/');
+        }
+    }
+
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/**")                                 // 允许所有路径
-                .allowedOrigins("http://localhost:5173",          // Vite 默认端口
-                        "http://localhost:5174")                  // Vite 备用端口
-                .allowedMethods("GET", "POST", "PUT",             // 允许的请求方法
+        registry.addMapping("/**")
+                .allowedOriginPatterns("*")
+                .allowedMethods("GET", "POST", "PUT",
                         "DELETE", "OPTIONS")
-                .allowedHeaders("*")                              // 允许所有请求头
-                .allowCredentials(true)                           // 允许携带 Cookie
-                .maxAge(3600);                                    // 预检请求缓存时间（秒）
+                .allowedHeaders("*")
+                .allowCredentials(true)
+                .maxAge(3600);
+    }
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        String location = "file:" + uploadPath;
+        if (!location.endsWith("/")) {
+            location += "/";
+        }
+        registry.addResourceHandler("/uploads/**")
+                .addResourceLocations(location);
     }
 }

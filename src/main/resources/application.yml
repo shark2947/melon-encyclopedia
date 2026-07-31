@@ -1,4 +1,9 @@
 spring:
+  web:
+    cors:
+      allowed-origins: "*"
+      allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+      allowed-headers: "*"
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/melonday?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
@@ -28,3 +33,7 @@ jwt:
 logging:
   level:
     com.melony: debug
+
+# 文件上传（相对路径基于项目运行目录，部署时可改为绝对路径）
+file:
+  upload-path: uploads
