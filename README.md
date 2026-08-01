@@ -10,7 +10,6 @@ Melonday（瓜田小园）是一个瓜类品种百科全平台，提供冬瓜、
 | ORM | MyBatis-Plus 3.5.5 |
 | 安全认证 | Spring Security + JWT（jjwt 0.12.5） |
 | 数据库 | MySQL |
-| API 文档 | Knife4j 4.4.0（OpenAPI 3） |
 | 工具库 | Hutool 5.8.25、Lombok |
 | 前端框架 | Vue 3 + TypeScript |
 | 构建工具 | Vite |
